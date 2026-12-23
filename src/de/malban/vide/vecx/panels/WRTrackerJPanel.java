@@ -791,6 +791,10 @@ public class WRTrackerJPanel extends javax.swing.JPanel implements
     }
 
 
+    
+
+
+
     int auto_adrLower=0;
     int auto_adrHigher=0;
     int auto_bank=0;
@@ -798,11 +802,11 @@ public class WRTrackerJPanel extends javax.swing.JPanel implements
     void searchAndSetWR()
     {
         boolean found=false;
-        boolean rollOver=false;
 
         if (auto_adrLower == 0xF192)
         {
             auto_adrLower = 0;
+            auto_adrHigher = 1;
             auto_bank = 0;
         }
         int bStart = auto_bank;
@@ -816,32 +820,29 @@ public class WRTrackerJPanel extends javax.swing.JPanel implements
             // no cart - no search
             return;
         }
-        
+
         for (int b=auto_bank;b<cart.getBankCount(); b++)
         {
             int bSize= cart.getBankSize(b);
             for (int a = lowerStart+1;a<bSize;a++)
             {
-                if ((b==bStart) && (a==lowerRealStart) ) rollOver=true;
-                if (rollOver) break;
-
-                // 0x95, 0x0d BITA   <$0d
-                // 0x27, 0xFC BEQ    -3
+                // 0x95, 0x0d BITA <$0d
+                // 0x27, 0xFC BEQ -3
                 int aByte1 = cart.readByteDirect(a+0, b);
                 int aByte2 = cart.readByteDirect(a+1, b);
                 int aByte3 = cart.readByteDirect(a+2, b);
                 int aByte4 = cart.readByteDirect(a+3, b);
                 if ((aByte1==0x95) &&
-                    (aByte2==0x0d) &&           
-                    (aByte3==0x27) &&                
-                    (aByte4==0xFC))
+                (aByte2==0x0d) &&
+                (aByte3==0x27) &&
+                (aByte4==0xFC))
                 {
                     int MAXBACK = 20;
                     for (int aa=a-MAXBACK;aa!=a;aa++)
                     {
                         if (aa<0) continue;
 
-                        // 0x86, 0x20 LDA    #$20
+                        // 0x86, 0x20 LDA #$20
                         int aaByte1 = cart.readByteDirect(aa+0, b);
                         int aaByte2 = cart.readByteDirect(aa+1, b);
 
@@ -852,7 +853,7 @@ public class WRTrackerJPanel extends javax.swing.JPanel implements
                             auto_adrHigher = a+4;
                             auto_bank = b;
                             break;
-                        }    
+                        }
 
                     }
                     if (found) break;
@@ -860,32 +861,21 @@ public class WRTrackerJPanel extends javax.swing.JPanel implements
             }
             lowerStart = -1;
             if (found) break;
-            if (rollOver) break;
         }
-        
-        if (rollOver) 
-        {
-            if (!found) 
-            {
-                auto_adrHigher=0xF1A2;
-                auto_adrLower=0xF192;
-                auto_bank=0;
-            }
-        
-        }
-        else if (!found) 
+
+        if (!found)
         {
             auto_adrHigher=0xF1A2;
             auto_adrLower=0xF192;
             auto_bank=0;
         }
         if (found) oldFound = true;
-        
+
         jTextField3.setText("$"+String.format("%04X",auto_adrHigher&0xffff));
         jTextField4.setText("$"+String.format("%04X",auto_adrLower&0xffff));
         jTextField7.setText(""+auto_bank);
 
         jButton1ActionPerformed(null);
-    }
+    }    
 
 }

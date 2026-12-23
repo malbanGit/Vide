@@ -106,6 +106,7 @@ import static de.malban.vide.dissy.MemoryInformation.DIS_TYPE_DATA_BYTE;
 import static de.malban.vide.dissy.MemoryInformation.DIS_TYPE_DATA_CHAR;
 import static de.malban.vide.dissy.MemoryInformation.DIS_TYPE_DATA_WORD;
 import static de.malban.vide.dissy.MemoryInformation.DIS_TYPE_DATA_WORD_POINTER;
+import static de.malban.vide.dissy.MemoryInformation.DIS_TYPE_LOADED;
 import de.malban.vide.dissy.MemoryInformationTableModel;
 import de.malban.vide.veccy.VectorListScanner;
 import static de.malban.vide.vecx.VecXStatics.EMU_EXIT_CYCLES_DONE;
@@ -1035,6 +1036,7 @@ if (config.DACCompareDelayEmulation) doCheckJoystick(); // calc alg_compare
                         {
                             /* ca2 is outputting low */
                             via_ca2 = 0;
+                            wayToZero=0;
                             timerAddItem(via_ca2,sig_zero, TIMER_ZERO);
                         } 
                         else 
@@ -1159,7 +1161,8 @@ if (config.DACCompareDelayEmulation) doCheckJoystick(); // calc alg_compare
         old_pb6 = false;
         intensityDrift = 0;
 
-        c_alg_rsh.setDigitalVoltage(128);
+        c_alg_rsh.setDigitalVoltage(0);
+        zeroRSH = 512;
         alg_xsh.intValue = 128;
         alg_ysh.intValue = 128;
         alg_zsh.intValue = 0;
@@ -1588,6 +1591,7 @@ pb6_out = npb6;
              * it gets restored to '1' after the pulse.
              */
             via_ca2 = 1;
+            System.out.printf("Fire Zero: %ld\n", cyclesRunning);
             timerAddItem(via_ca2,sig_zero, TIMER_ZERO);
         }
 
@@ -1597,6 +1601,7 @@ pb6_out = npb6;
              * it gets restored to '1' after the pulse.
              */
             via_cb2h = 1;
+            System.out.printf("Fire Blank: %ld\n", cyclesRunning);
             timerAddItem(via_cb2h, sig_blank, (via_cb2h==1) ? TIMER_BLANK_OFF_CHANGE : TIMER_BLANK_ON_CHANGE);
         }
 
@@ -1632,10 +1637,12 @@ pb6_out = npb6;
     {
         alg_addline ( x0,  y0,  x1,  y1,  color, false, speed,  left,  right);
     }
-    
+    int lcount =0 ;
     void alg_addline (int x0, int y0, int x1, int y1, int color, boolean midChange, int speed, int left, int right)
     {
-        
+        lcount++;
+//        if(lcount >1000)
+//            System.out.println("Large Count: "+lcount);
         double factor = 0.80*   (((double)(config.brightness+100))/100);
         if (factor>1) factor = 1;
         int colorA = color;
@@ -2078,6 +2085,7 @@ pb6_out = npb6;
             
             if (doSync)
             {
+lcount=0;
                 if (peerOutputEnabled)
                     doPeerSync();
                 if (thisWaitRecal)
@@ -3424,7 +3432,10 @@ pb6_out = npb6;
                 }
                 alg_vectoring = 0;
             } 
-            else if (imagerColorChanged || xChanged || yChanged || alg_zsh.intValue != alg_vector_color /*||  (sig_zero.intValue == 0)*/ || ((sig_ramp.intValue== 0) != alg_ramping) ) 
+            else 
+                if (imagerColorChanged || xChanged || yChanged || 
+                        alg_zsh.intValue != alg_vector_color /*||  (sig_zero.intValue == 0)*/ 
+                        || ((sig_ramp.intValue== 0) != alg_ramping) ) 
             {
                 /* the parameters of the vectoring processing has changed.
                  * so end the current line.
@@ -3788,7 +3799,11 @@ int startAdjustY=0;
 double oldzeroRetainX = 0;
 double oldzeroRetainY = 0;
 
-int wayToZero = 1000;
+
+int lastRSH = 128;
+int zeroRSH = 512;
+
+int wayToZero = 000;
 boolean startZero=false;
     void analogStep()
     {
@@ -3812,10 +3827,11 @@ boolean startZero=false;
         intensityDrift++;
         int sig_dx=0, sig_dy=0; // always the delta from the last vector end position, to the new position
                                 // even when zero is active!
-        if (lastZero != sig_zero.intValue)
+        if (lastZero != sig_zero.intValue) 
         {
             if (sig_zero.intValue == 0)
             {
+zeroRSH = c_alg_rsh.digitalSetVoltage;
                 startZero = true;
                 wayToZero = 0;
 
@@ -3843,20 +3859,74 @@ boolean startZero=false;
         im DRAW werden jedoch komplett andere zeroRetains geadded!
 */        
         
-        
+
+        if (sig_zero.intValue == 0) 
+        {
+
+            if (wayToZero<35)
+            {
+                if ((c_alg_rsh.digitalSetVoltage != 0) || (zeroRSH == 512))
+                {
+                    zeroRSH = c_alg_rsh.digitalSetVoltage;
+                }
+                if  (lastRSH != c_alg_rsh.digitalSetVoltage) 
+                    wayToZero = 0;
+            }
+            wayToZero++; 
+            noiseCycles = cyclesRunning;
+            // need to force the current point to the 'orgin' so just
+            // calculate distance to origin and use that as dx,dy.
+            int t = 1;
+            
+            
+            int MAX_X = config.ALG_MAX_X;
+            int MAX_Y = config.ALG_MAX_Y;
+            
+            double ZERO_X = MAX_X / 2;
+            double ZERO_Y = MAX_Y / 2;
+
+            int RSH_ZERO_DEF = -c_alg_rsh.digitalSetVoltage; // -128-127
+            RSH_ZERO_DEF = -zeroRSH;
+
+            ZERO_X = ZERO_X + (((double)config.ALG_MAX_X)/256.0)*RSH_ZERO_DEF;
+            ZERO_Y = ZERO_Y + (((double)config.ALG_MAX_Y)/256.0)*(-RSH_ZERO_DEF);
+
+            int absx = (int)Math.abs(alg_curr_x - (config.ALG_MAX_X / 2));
+            int absy = (int)Math.abs(alg_curr_y - (config.ALG_MAX_Y / 2));
+
+            if (wayToZero==1)
+            {
+                if (alg_curr_x - (ZERO_X)<0) absx = -absx;
+                if (alg_curr_y - (ZERO_Y)<0) absy = -absy;
+                startAdjustX=absx;
+                startAdjustY=absy;
+            }
+            int adjustX =  (t*(startAdjustX/15)/wayToZero) ;
+            int adjustY =  (t*(startAdjustY/15)/wayToZero) ;
+            
+            sig_dx = adjustX+(int)(((double)(ZERO_X - (int)alg_curr_x))/config.zero_divider);
+            sig_dy = adjustY+(int)(((double)(ZERO_Y - (int)alg_curr_y))/config.zero_divider);
+
+        } 
+        else
+        {
+            startZero=false;
+        }
+
+
+/* ORG
         if (sig_zero.intValue == 0) 
         {
             wayToZero++; 
             noiseCycles = cyclesRunning;
-            /* need to force the current point to the 'orgin' so just
-             * calculate distance to origin and use that as dx,dy.
-             */
+            // need to force the current point to the 'orgin' so just
+            // calculate distance to origin and use that as dx,dy.
             int t = 1;
             
             
             int  MAX_X = config.ALG_MAX_X;
             int MAX_Y = config.ALG_MAX_Y;
-            
+        
             
             int absx = (int)Math.abs(alg_curr_x - (config.ALG_MAX_X / 2));
             int absy = (int)Math.abs(alg_curr_y - (config.ALG_MAX_Y / 2));
@@ -3881,6 +3951,27 @@ boolean startZero=false;
         {
             startZero=false;
         }
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (sig_ramp.intValue== 0) 
         {
@@ -4031,8 +4122,17 @@ boolean startZero=false;
 
                 alg_vectoring = 0;
             } 
-            else if (imagerColorChanged || xChanged || yChanged || alg_zsh.intValue != alg_vector_color /*||  (sig_zero.intValue == 0)*/ || ((sig_ramp.intValue== 0) != alg_ramping) ) 
+            else if (imagerColorChanged || xChanged || yChanged || alg_zsh.intValue != alg_vector_color
+                    /*||  (sig_zero.intValue == 0)*/ 
+                    // removed Dec 2025  || ((sig_ramp.intValue== 0) != alg_ramping) 
+                    ) 
             {
+
+//            if (yChanged) System.out.println("(-alg_ysh.intValue("+(-alg_ysh.intValue)+") != alg_vector_dy("+alg_vector_dy+"))");
+//            if (xChanged) System.out.println("(alg_xsh.intValue("+(alg_xsh.intValue)+") != alg_vector_dx("+alg_vector_dx+"))");
+
+
+
                 /* the parameters of the vectoring processing has changed.
                  * so end the current line.
                  */
@@ -4572,13 +4672,22 @@ boolean startZero=false;
             }
         } 
         // December 2024 - Offsets are ALWAYS added, not dependended on RAMP!!!
-        //if (sig_ramp.intValue== 0) 
+        
+        // 2026 really???
+        
+        if (sig_ramp.intValue== 0) // test done in 2026, value is only added while ramping!
         {
         
             //System.out.println(c_alg_rsh.getDigitalValue());
             // also it seems RSH is reversed in effect
-            alg_curr_x -= 2*c_alg_rsh.getDigitalValue();
-            alg_curr_y -= -2*c_alg_rsh.getDigitalValue();
+            
+            double subbx = 2*c_alg_rsh.getDigitalValue();
+            double subby = -2*c_alg_rsh.getDigitalValue();
+            subbx = c_alg_rsh.getDigitalValue();
+            subby = -c_alg_rsh.getDigitalValue();
+            
+            alg_curr_x -= subbx;
+            alg_curr_y -= subby;
             
             
         }        
@@ -4757,6 +4866,7 @@ boolean startZero=false;
             }
         }
 
+        lastRSH = c_alg_rsh.digitalSetVoltage;
         
         if (config.useRayGun)
         {
@@ -5213,6 +5323,8 @@ boolean startZero=false;
     public void checkBankswitchBreakpoint()
     {
         currentBank = cart.getCurrentBank();
+        
+        // this is for codescan only!
         if (config.debugingCore)
             dissiMem.setCurrentBank(currentBank);
 
@@ -5952,6 +6064,9 @@ boolean startZero=false;
         int A = e6809.reg_a;
         int B = e6809.reg_b;
         int D = A*256+B;
+        DissiPanel dissi = null;
+        boolean checkDangling = false;
+        int exitAdress = 0;
         
 //address in comment as hex
 //correct count, label and diss        
@@ -6003,6 +6118,8 @@ boolean startZero=false;
                 dis_setCount(X, times, 3);
                 dis_addLabel(X, "List_Draw_VLp_"+String.format("0x%04X", X));
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
 
@@ -6020,6 +6137,8 @@ boolean startZero=false;
                 dis_setCount(X, 1, 1);
                 dis_refresh();
                 // rest should be done by Mov_Draw_VL 
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
 
@@ -6049,6 +6168,8 @@ boolean startZero=false;
                 dis_setCount(X, 1, 2);
                 dis_refresh();
                 // rest should be done by Mov_Draw_VL 
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
 
@@ -6090,6 +6211,8 @@ boolean startZero=false;
                 dis_setCount(X, times+1, 2);
                 dis_refresh();
 
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
             case 0xF3CE: // "Draw_VLc"
@@ -6131,6 +6254,8 @@ boolean startZero=false;
                 dis_setCount(X+1, times+1, 2);
 */
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
             case 0xF3DD: // "Draw_VL"
@@ -6165,6 +6290,8 @@ boolean startZero=false;
                 dis_addLabel(X, "List_Draw_VL_"+String.format("0x%04X", X));
                 dis_setCount(X, times+1, 2);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
 
@@ -6200,6 +6327,8 @@ boolean startZero=false;
                 dis_addLabel(X, "List_Dot_"+String.format("0x%04X", X));
                 dis_setCount(X, times+1, 2);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
                 
@@ -6237,6 +6366,8 @@ boolean startZero=false;
                 dis_setCount(X, times, 2);
                 dis_addLabel(X, "Sound_Bytes_"+String.format("0x%04X", X));
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
                         
@@ -6287,6 +6418,8 @@ boolean startZero=false;
                 dis_setCount(X, times-1, 3);
                 dis_addLabel(X, "List_Draw_Mode_"+String.format("0x%04X", X));
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
             case 0xF437: // "Draw_Pat_VL"
@@ -6321,6 +6454,8 @@ boolean startZero=false;
                 dis_addLabel(X, "List_Draw_Pat_VL_"+String.format("0x%04X", X));
                 dis_setCount(X, times+1, 2);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
             
@@ -6350,6 +6485,8 @@ boolean startZero=false;
                 dis_setCount(U, 1, count);
                 dis_codeScanDone(U);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
 
                 break;
             }
@@ -6404,6 +6541,8 @@ boolean startZero=false;
                 dis_setCount(U, 1, count);
                 dis_codeScanDone(U);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
 
                 break;
             }
@@ -6448,6 +6587,8 @@ boolean startZero=false;
                 dis_setCount(U, 1, count);
                 dis_codeScanDone(U);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
 
                 break;
             }
@@ -6482,6 +6623,8 @@ boolean startZero=false;
                 dis_setCount(U, 1, 4);
                 dis_codeScanDone(U);
                 dis_refresh();
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
 
@@ -6579,14 +6722,16 @@ boolean startZero=false;
                     int duration = b & (1+2+4+8+16+32);
                     comment += " -> duration "+ duration;
                     endOfSong = ((b & 128) == 128);
-                    
+                    if (endOfSong)
+                        System.out.print("The end!\n");
                     dis_addComment(startAdr, comment);
                     dis_setCount(startAdr, 1, count);
                     a++;
                 }
                 while (!endOfSong);
-
-                dis_refresh();
+                
+                checkDangling=true;
+                exitAdress = a;
                 break;
             }
 
@@ -6613,6 +6758,56 @@ boolean startZero=false;
                 break;
             }
         }
+
+        if (checkDangling)
+        {
+            if (config.debugingCore)
+            {
+                if (Configuration.getConfiguration().getMainFrame() instanceof CSAMainFrame)
+                {
+                    CSAMainFrame frame = (CSAMainFrame) Configuration.getConfiguration().getMainFrame();
+                    dissi = frame.checkDissi();
+                }
+            }
+            
+            if (dissi == null) return;
+            MemoryInformation memInfo = dissi.getMemInfo(exitAdress);
+            if (memInfo == null) return;
+            if (memInfo.disType == DIS_TYPE_LOADED)
+            {
+                dis_addComment(exitAdress, "Dangling byte after Code Scan");
+                dis_codeScanDone(exitAdress);
+                dis_set8BitHex(exitAdress);
+            }
+            exitAdress++;
+            memInfo = dissi.getMemInfo(exitAdress);
+            if (memInfo == null) return;
+            if (memInfo.disType == DIS_TYPE_LOADED)
+            {
+                dis_addComment(exitAdress, "Dangling byte after Code Scan");
+                dis_codeScanDone(exitAdress);
+                dis_set8BitHex(exitAdress);
+            }
+            exitAdress++;
+            memInfo = dissi.getMemInfo(exitAdress);
+            if (memInfo == null) return;
+            if (memInfo.disType == DIS_TYPE_LOADED)
+            {
+                dis_addComment(exitAdress, "Dangling byte after Code Scan");
+                dis_codeScanDone(exitAdress);
+                dis_set8BitHex(exitAdress);
+            }
+            
+                
+                
+            dis_refresh();
+           
+            
+            
+        }
+
+
+
     }
     void dis_refresh()
     {

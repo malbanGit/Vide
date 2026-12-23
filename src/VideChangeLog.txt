@@ -1,3 +1,20 @@
+Display current integrator offsets in gui
+
+braucht das poken zu int offset auch einen Verzögerungstimer? -> wahrscheinlich
+
+
+The offset is always - of the integrator "direction"
+
+
+Test programs
+
+
+a) are offsets allwaysw added to integrators - even if not ramping? NO! -> Offsets are only added when ramping! tested!
+b) if zeroing - does the zeroing go to the offset? -> is the offset the new "center" -> YES
+c) Is the offset stable? Meaning 50 offset, is that compensates exactly by -50 Integrator? -> YES offset is stable - tested!
+
+
+
 - added dump
 - added multiple commands per line seperated by ";"
 - added extensive code scan things

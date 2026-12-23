@@ -350,6 +350,68 @@ import de.malban.vide.VideConfig;
             }
         }
 
+        /** Assign value for a single AY register.
+         */
+        public void SetReg(int reg, int value)
+        {
+            switch (reg) 
+            {
+                case 0:
+                        this.regs.setTone_a( ( this.regs.getTone_a() & 0x0f00) | (value & 0x0ff));
+                            break;
+                    case 1:
+                        this.regs.setTone_a( ( this.regs.getTone_a() & 0x00ff) | ((value & 0x0f)<<8));
+                            break;
+                    case 2:
+                        this.regs.setTone_b( ( this.regs.getTone_b() & 0x0f00) | (value & 0x0ff));
+                            break;
+                    case 3:
+                        this.regs.setTone_b( ( this.regs.getTone_b() & 0x00ff) | ((value & 0x0f)<<8));
+                            break;
+                    case 4:
+                        this.regs.setTone_c( ( this.regs.getTone_c() & 0x0f00) | (value & 0x0ff));
+                            break;
+                    case 5:
+                        this.regs.setTone_c( ( this.regs.getTone_c() & 0x00ff) | ((value & 0x0f)<<8));
+                            break;
+                    case 6:
+                        this.regs.setNoise(value & 0x1f);
+                            break;
+                    case 7:
+                            this.regs.setR7_tone_a((value & 0x01)==1?0:1);
+                            this.regs.setR7_tone_b((value & 0x02)==2?0:1);
+                            this.regs.setR7_tone_c((value & 0x04)==4?0:1);
+
+                            this.regs.setR7_noise_a((value & 0x08)==8?0:1);
+                            this.regs.setR7_noise_b((value & 0x10)==0x10?0:1);
+                            this.regs.setR7_noise_c((value & 0x20)==0x20?0:1);
+
+                            break;
+                    case 8:
+                            this.regs.setVol_a(value & 0x0f);
+                            this.regs.setEnv_a(value & 0x10);
+                            break;
+                    case 9:
+                            this.regs.setVol_b(value & 0x0f);
+                            this.regs.setEnv_b(value & 0x10);
+                            break;
+                    case 10:
+                            this.regs.setVol_c(value & 0x0f);
+                            this.regs.setEnv_c(value & 0x10);
+                            break;
+                    case 11:
+                            this.regs.setEnv_freq((this.regs.getEnv_freq() & 0xff00 )| (value&0x00ff)  );
+                            break;
+                    case 12:
+                            this.regs.setEnv_freq((this.regs.getEnv_freq() & 0x00ff )|((value&0x00ff) << 8)  );
+                            break;
+                    case 13:
+                            this.regs.setEnv_style(value & 0x0f);
+                            this.env_pos = this.cnt_e = 0;
+                            break;
+            }
+        }
+
         /// <summary>
         /// 
         /// </summary>

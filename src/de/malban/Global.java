@@ -40,7 +40,7 @@ import java.util.*;
  */
 public class Global {
     
-    public static final String VideVersion="Version 2.6 RC3 2025 Nov 10th";
+    public static final String VideVersion="Version 2.6 RC3 2026 Sep 1st";
 
     // enabled so must be "-XstartOnFirstThread" upon run!
     public static final boolean JOGL_ENABLE;

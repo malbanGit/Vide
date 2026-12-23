@@ -1,3 +1,89 @@
+
+Nur ein Bankswitching Event in der Dissi-Anzeige pro Sekunde
+Ich vermute, das ist eine "racing" condition - auch wenn ich es nicht 100% verstehe.
+Derzeit - wenn der Emulator einen Bankswitch durchführt, sagt er dissi "Bescheid", in dem er ein "fireCartridgeChanged(e);" Event abfeuert.
+
+    private static final long THROTTLE_INTERVAL_MS = 1000; // 1 second        
+    public void cartridgeChanged(final CartridgeEvent e)
+    {
+        boolean debugging = true;
+        if (currentDissi.vecxPanel!= null)
+        {
+            debugging = currentDissi.vecxPanel.isDebuging() || currentDissi.vecxPanel.isStepping();
+        }
+        
+        if (!debugging)
+            if (lastRun +THROTTLE_INTERVAL_MS >= System.currentTimeMillis()) return;
+        lastRun = System.currentTimeMillis();
+        
+        // called from emulation thread!
+        SwingUtilities.invokeLater(new Runnable()
+        {
+            public void run()
+            {
+                currentDissi.dasm.myMemory.setBank(e.newBank);
+                if (currentDissi.bankswitchInfo)
+                    printMessage("Bank was switched from: "+e.oldBank+" to "+e.newBank, MESSAGE_INFO);
+                if (currentDissi.vecxPanel == null) return;
+                updateValues(true);
+                RegisterJPanel regi = ((CSAMainFrame)Configuration.getConfiguration().getMainFrame()). getRegi();
+                if (regi != null) regi.updateValues(true);
+
+                    if (!doNotFollow)
+                    {
+                        correctModel();
+                        currentDissi.vecxPanel.updateLabi();
+                        currentDissi.vecxPanel.updateVari();
+                    }
+                
+                // ensure jump is done in gui also
+                if (!doNotFollow)
+                    if (currentDissi.updateEnabled)
+                        goAddress(reg_pc, true, true,true );            
+            }
+        });                    
+
+    }
+
+Da der Emulator und dissi aber in einem anderen Thread laufen - sagt der Emulator in dem Event dissi nur per "invokeLater()" Bescheid.
+Das "Problem" ist - das je nach Programm (Vectorblade) hunderte Male in der Sekunde zwischen den Banks geswitched wird.
+
+Das Switchen in dissi - ist relativ "aufwendig". Wenn ich das 100erte Male in der Sekunde zulasse, dann "steht" dissi - und macht im Debugger nichts anderes mehr als nur zu switchen.
+
+Aus diesem Grund hatte ich "THROTTLE_INTERVAL_MS" eingeführt. Das erlaubt das Bankswitching (in dissi) nur 1 Mal pro Sekunde - es sei denn - man debugged gerade.
+
+Also wenn nicht gedebugged wird - werden mehr als 1 Bankswitching event in dissi "verworfen" - was dann leider zu einer falschen Anzeige führt.
+
+Das ganze ist sowieso eine Krücke - aber ich wusste - und weiß immer noch nicht wirklich (ohne großen Aufwand) mir zu helfen.
+
+
+
+
+
+- added S O U to dissi table
+
+- Feb 2026
+Corrected "seek" in cycle watch
+
+
+Mail von Peer:
+Hi,
+zur Info: unser gcc6809 hat einen mini bug in der Annotation der Zyklen in den *.lst und *.rst assembly files. Push und Pull haben eine cycle-count von 5 + Anzahl Bytes, die gepushed oder gepulled werden. Der gcc6809 annotiert push und pull in den Listings aber mit einem cycle-count von 5 + Anzahl Register, die gepushed oder gepulled werden.
+   220F 34 40         [ 6]   91             PSHS    u                                                                            ; ?                                                                                                                                                                                       
+
+   2211 35 40         [ 6]   92             PULS     u                                                                            ; ?                                                                                                                                                                                       
+
+Ist unkritisch, da nur Annotation. Aber nervig. Hat mich  ein wenig Zeit gekostet. Habe am Timing einer Routine gearbeitet und dabei immer wieder die Counts in dem Listing gezählt. Die „stimmten“ für meine Zwecke, aber auf dem echten Gerät und in Vide sah alles anders aus. Bis ich dann gemerkt habe, dass die Zahl beim push und pull in dem Listing nicht korrekt war 😊
+
+n diesem Sinne, viele Grüße,
+Peer
+
+ 
+
+ 
+
+
+
 You know how when Vide's emulator detects vectors being drawn offscreen, and it draws a bloom of light on the edge of the screen... well today I was writing code to reduce the intensity of vectors as the object they were in approached and crossed the edge of the display... and I noticed that even with the line brightness way down approaching zero, the off-screen bloom remained at full intensity rather than adapting to the actual intensity of the lines that were being drawn off-screen...
 
 It's a very minor discrepancy between the emulation and the real hardware, and probably not worth the time to implement, but maybe it is worth a comment at the foot of the 'to do' list...

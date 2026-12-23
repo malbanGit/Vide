@@ -2061,6 +2061,49 @@ This game originally sold for $20 (regular edition) or $50 (collector&apos;s edi
 	</CartridgeProperties>
 	<CartridgeProperties>
 		<Class>Cartridge</Class>
+		<Name>AlpineMov</Name>
+		<CartName>AlpineMov</CartName>
+		<Author></Author>
+		<Year></Year>
+		<CRC>0</CRC>
+		<TypeFlags>4</TypeFlags>
+		<FullFilenames>
+			<FullFilename>..\..\t\MovieGen2\player.bin</FullFilename>
+		</FullFilenames>
+		<Information></Information>
+		<Cheats></Cheats>
+		<Eastereggs></Eastereggs>
+		<Homepage></Homepage>
+		<InstructionFile></InstructionFile>
+		<FrontImage></FrontImage>
+		<BackImage></BackImage>
+		<Overlay></Overlay>
+		<InGameImage></InGameImage>
+		<Critic></Critic>
+		<Other></Other>
+		<BinaryLink></BinaryLink>
+		<Licence></Licence>
+		<CopyrightType></CopyrightType>
+		<PDFLink></PDFLink>
+		<PDFFile></PDFFile>
+		<CartridgeImage></CartridgeImage>
+		<Homebrew>false</Homebrew>
+		<Demo>false</Demo>
+		<Snippet>false</Snippet>
+		<CompleteGame>false</CompleteGame>
+		<extremeVecFileImage>..\..\t\MovieGen2\vec.bin</extremeVecFileImage>
+		<WheelName></WheelName>
+		<ConfigOverwrite>false</ConfigOverwrite>
+		<CF_AutoSync>false</CF_AutoSync>
+		<CF_AllowROMWrite>false</CF_AllowROMWrite>
+		<CF_ROM_PC_BreakPoints>false</CF_ROM_PC_BreakPoints>
+		<CF_IntegratorMaxX>43000</CF_IntegratorMaxX>
+		<CF_IntegratorMaxY>48000</CF_IntegratorMaxY>
+		<CF_OverlayThreshold>10.9</CF_OverlayThreshold>
+		<CF_DotdwellDivisor>25</CF_DotdwellDivisor>
+	</CartridgeProperties>
+	<CartridgeProperties>
+		<Class>Cartridge</Class>
 		<Name>Vec-Man</Name>
 		<CartName>Vec-Man</CartName>
 		<Author>Peer Johannsen</Author>
@@ -5758,6 +5801,49 @@ http://vectrex.playntradeonline.com/bomber.html
 		<CF_IntegratorMaxX>43000</CF_IntegratorMaxX>
 		<CF_IntegratorMaxY>48000</CF_IntegratorMaxY>
 		<CF_OverlayThreshold>0.7</CF_OverlayThreshold>
+		<CF_DotdwellDivisor>25</CF_DotdwellDivisor>
+	</CartridgeProperties>
+	<CartridgeProperties>
+		<Class>Cartridge</Class>
+		<Name>MineStorms</Name>
+		<CartName>MineStorms</CartName>
+		<Author></Author>
+		<Year>2026</Year>
+		<CRC>0</CRC>
+		<TypeFlags>67633153</TypeFlags>
+		<FullFilenames>
+			<FullFilename>mine_storms_09_01_2026_128k.bin</FullFilename>
+		</FullFilenames>
+		<Information></Information>
+		<Cheats></Cheats>
+		<Eastereggs></Eastereggs>
+		<Homepage></Homepage>
+		<InstructionFile></InstructionFile>
+		<FrontImage></FrontImage>
+		<BackImage></BackImage>
+		<Overlay></Overlay>
+		<InGameImage></InGameImage>
+		<Critic></Critic>
+		<Other></Other>
+		<BinaryLink></BinaryLink>
+		<Licence></Licence>
+		<CopyrightType></CopyrightType>
+		<PDFLink></PDFLink>
+		<PDFFile></PDFFile>
+		<CartridgeImage></CartridgeImage>
+		<Homebrew>false</Homebrew>
+		<Demo>false</Demo>
+		<Snippet>false</Snippet>
+		<CompleteGame>false</CompleteGame>
+		<extremeVecFileImage></extremeVecFileImage>
+		<WheelName></WheelName>
+		<ConfigOverwrite>false</ConfigOverwrite>
+		<CF_AutoSync>false</CF_AutoSync>
+		<CF_AllowROMWrite>false</CF_AllowROMWrite>
+		<CF_ROM_PC_BreakPoints>false</CF_ROM_PC_BreakPoints>
+		<CF_IntegratorMaxX>43000</CF_IntegratorMaxX>
+		<CF_IntegratorMaxY>48000</CF_IntegratorMaxY>
+		<CF_OverlayThreshold>10.9</CF_OverlayThreshold>
 		<CF_DotdwellDivisor>25</CF_DotdwellDivisor>
 	</CartridgeProperties>
 	<CartridgeProperties>

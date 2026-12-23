@@ -16,6 +16,7 @@ import java.io.Serializable;
  */
 public class Capacitorial implements Serializable
 {
+    int digitalSetVoltage = 1234;
     double resistorOhm;
     double capacitorFarad;
     
@@ -105,10 +106,12 @@ public class Capacitorial implements Serializable
         if (v<=127)
         {
             supplyVoltage = (((double)v)/127.0)*5.0;
+            digitalSetVoltage = v;
         }
         else
         {
             supplyVoltage = (((double)v-256)/128.0)*5.0;
+            digitalSetVoltage = v-256;
         }
     }
 }

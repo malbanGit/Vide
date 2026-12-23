@@ -238,6 +238,7 @@ public class E8910 extends E8910State implements E8910Statics
         }
         
         snd_regs[r] = v;
+        libayemu.SetReg(r, v);
 
         /* A note about the period of tones, noise and envelope: for speed reasons,*/
         /* we count down from the period to 0, but careful studies of the chip     */
@@ -843,7 +844,7 @@ public class E8910 extends E8910State implements E8910Statics
         {
             if (config.useLibAYEmu) 
             {
-                libayemu.SetRegs(snd_regs);
+//                libayemu.SetRegs(snd_regs);
                 libayemu.GenSound(stream, length,0);
                 return;
             }
@@ -1138,7 +1139,7 @@ public class E8910 extends E8910State implements E8910Statics
                 }
 
                 int oneSample16Bit = (volASamples * volaPSG + volBSamples * volbPSG + volCSamples * volcPSG) / sampleDivider;
-
+//System.out. println("Sample: "+oneSample16Bit);
                 if (config.psgSound)
                 {
                     stream[(positionInOutputArray++)] = (byte)(oneSample16Bit&0xff);

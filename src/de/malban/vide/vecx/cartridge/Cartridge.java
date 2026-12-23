@@ -320,7 +320,12 @@ public class Cartridge implements Serializable
     public void setBank(int newBank)
     {
         if (bankMax == 0) return;
-        if (oldBank == (newBank%bankMax)) return;
+//System.out.print("OldBank ("+oldBank+") == new Bank ("+newBank+") at: "+getPC()+" \n");
+        if (oldBank == (newBank%bankMax)) 
+        {
+//            System.out.print("!!!!!!\n");
+            return;
+        }
         CartridgeEvent e= new CartridgeEvent();
         e.oldBank = oldBank;
         e.newBank = newBank%bankMax;
@@ -360,7 +365,7 @@ public class Cartridge implements Serializable
         }
 
         
-        fireCartridgeChanged(e );
+        fireCartridgeChanged(e);
     }
     // get one byte of card memory
     // & 0xff needed, since conversion from byte to int is "signed", and a negative value
@@ -464,8 +469,6 @@ public class Cartridge implements Serializable
     {
         try
         {
-    //        if (address == 20898)
-    //            address +=0;
             if (sidEnabled)
             {
                 if ((address>=0x8000) && (address <0x8020))
@@ -539,7 +542,7 @@ public class Cartridge implements Serializable
                 {
                     extraRam[address-0x8000] = data;
                 }
-                else if ((address == 0xa000) && (extraRam8000_8800_2k_Enabled))  
+                else if ((address == 0xa000) && (extraRam8000_8800_2k_Enabled))  // LED
                 {
                     spectrumByte = data;
                 }
@@ -1449,6 +1452,7 @@ public class Cartridge implements Serializable
                 // send changed via port b out put to cartridge
                 // IRQ "external" line is zero active -> therefore invert the IRQ
                 boolean changed = checkBankswitchIRQ(!irq, vecx.cyclesRunning);
+           
                 if (changed)
                 {
                     vecx.checkBankswitchBreakpoint();

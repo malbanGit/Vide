@@ -4684,9 +4684,23 @@ public class DissiPanel extends javax.swing.JPanel  implements
         currentDissi.keyEventsAreSet = true;
         jTableSource.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE,0, false), "set Breakpoint");
         jTableSource.getActionMap().put("set Breakpoint", new AbstractAction() { public void actionPerformed(ActionEvent e) {  if (currentDissi.vecxPanel==null) return; currentDissi.vecxPanel.debugBreakpointAction(); }});
+
         jTableSource.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_R,0, false), "RUN");
         jTableSource.getActionMap().put("RUN", new AbstractAction() { public void actionPerformed(ActionEvent e) {  if (currentDissi.vecxPanel==null) return; currentDissi.vecxPanel.debugAction(); }});
 
+        jTableSource.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_S,0, false), "STEP");
+        jTableSource.getActionMap().put("STEP", new AbstractAction() { public void actionPerformed(ActionEvent e) {  jButtonDebugStepActionPerformed(null); }});
+
+        jTableSource.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_O,0, false), "OVERSTEP");
+        jTableSource.getActionMap().put("OVERSTEP", new AbstractAction() { public void actionPerformed(ActionEvent e) {  jButtonOverstepActionPerformed(null); }});
+
+        jTableSource.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_U,0, false), "STEPOUT");
+        jTableSource.getActionMap().put("STEPOUT", new AbstractAction() { public void actionPerformed(ActionEvent e) {  jButtonStepOutActionPerformed(null); }});
+
+        jTableSource.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_D,0, false), "DEBUGTOGGLE");
+        jTableSource.getActionMap().put("DEBUGTOGGLE", new AbstractAction() { public void actionPerformed(ActionEvent e) {  jButtonDebugActionPerformed(null); }});
+                      
+                
         jTextFieldCommand.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN,0, false), "command next");
         jTextFieldCommand.getActionMap().put("command next", new AbstractAction() { public void actionPerformed(ActionEvent e) {   commandHistoryNext(); }});
         jTextFieldCommand.getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_UP,0, false), "command previous");
